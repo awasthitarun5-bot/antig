@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UP CyberShield - Administrative Dashboard</title>
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top Navigation Header -->
+    <header>
+        <div class="nav-container">
+            <div class="logo-wrapper">
+                <i class="fa-solid fa-user-shield logo-icon" style="color:var(--accent); text-shadow:0 0 10px rgba(217, 70, 239, 0.4)"></i>
+                <div>
+                    <span class="logo-text" style="background: linear-gradient(to right, var(--accent), var(--secondary)); -webkit-background-clip: text; background-clip: text;">UP CyberShield</span>
+                    <span class="logo-badge" style="color:var(--accent); border-color:var(--accent); background:rgba(217, 70, 239, 0.1);">Admin Console</span>
+                </div>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html" class="police-btn"><i class="fa-solid fa-house"></i> Public Portal</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <!-- Admin Dashboard Metrics -->
+        <section class="dashboard-hero">
+            <div class="stat-card">
+                <div class="stat-icon" style="color:var(--secondary); background:rgba(59, 130, 246, 0.08);"><i class="fa-solid fa-folder-open"></i></div>
+                <div class="stat-info">
+                    <h3>Total Complaints</h3>
+                    <div id="admin-total" class="stat-number">--</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color:var(--error); background:rgba(239, 68, 68, 0.08);"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-info">
+                    <h3>Pending Review</h3>
+                    <div id="admin-pending" class="stat-number">--</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color:var(--accent); background:rgba(217, 70, 239, 0.08);"><i class="fa-solid fa-bolt"></i></div>
+                <div class="stat-info">
+                    <h3>Active Files</h3>
+                    <div id="admin-active" class="stat-number">--</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="color:var(--success); background:rgba(16, 185, 129, 0.08);"><i class="fa-solid fa-circle-check"></i></div>
+                <div class="stat-info">
+                    <h3>Resolved Cases</h3>
+                    <div id="admin-resolved" class="stat-number">--</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Complaints Listing & Filters Panel -->
+        <section class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title"><i class="fa-solid fa-table-list"></i> Registered Complaints Control Board</h2>
+            </div>
+            
+            <!-- Dynamic Advanced Filters -->
+            <div class="filter-bar">
+                <div class="form-group">
+                    <label for="f-district">District (UP)</label>
+                    <select id="f-district" onchange="loadComplaintsTable()">
+                        <option value="All">All Districts</option>
+                        <!-- Loaded dynamically -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="f-category">Category</label>
+                    <select id="f-category" onchange="loadComplaintsTable()">
+                        <option value="All">All Categories</option>
+                        <option value="Financial Fraud">Financial Fraud</option>
+                        <option value="Social Media Hijacking">Social Media Hijacking</option>
+                        <option value="Identity Theft">Identity Theft</option>
+                        <option value="Online Harassment/Bullying">Online Harassment/Bullying</option>
+                        <option value="Phishing">Phishing</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="f-status">Status</label>
+                    <select id="f-status" onchange="loadComplaintsTable()">
+                        <option value="All">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Under Review">Under Review</option>
+                        <option value="FIR Registered">FIR Registered</option>
+                        <option value="Investigation Active">Investigation Active</option>
+                        <option value="Closed/Resolved">Closed/Resolved</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="f-search">Search Text</label>
+                    <input type="text" id="f-search" placeholder="Search Ref ID, name, number, keywords..." oninput="debounceSearch()">
+                </div>
+            </div>
+
+            <!-- Complaints Table Grid -->
+            <div class="cases-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ref ID</th>
+                            <th>Citizen Details</th>
+                            <th>District</th>
+                            <th>Category</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="complaints-tbody">
+                        <!-- Loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Case Detail and Edit Modal -->
+    <div id="case-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-case-title" style="font-family: var(--font-rajdhani); font-size: 1.5rem; font-weight:700; color: var(--primary);">Case File: UP-CYBER-2026-XXXX</h3>
+                <button class="close-btn" onclick="closeCaseModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="modal-grid">
+                    <!-- Left Side: Case Details -->
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <!-- Citizen Details -->
+                        <div class="detail-section">
+                            <h4>Citizen Information</h4>
+                            <div class="detail-item">
+                                <span class="detail-label">Name:</span>
+                                <span id="m-name" class="detail-value">--</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Phone:</span>
+                                <span id="m-phone" class="detail-value">--</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Email:</span>
+                                <span id="m-email" class="detail-value">--</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Address:</span>
+                                <span id="m-address" class="detail-value">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Incident Details -->
+                        <div class="detail-section">
+                            <h4>Incident Information</h4>
+                            <div class="detail-item">
+                                <span class="detail-label">District:</span>
+                                <span id="m-district" class="detail-value">--</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Date & Time:</span>
+                                <span id="m-datetime" class="detail-value">--</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Category:</span>
+                                <span id="m-category" class="detail-value">--</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Debited Loss:</span>
+                                <span id="m-amount" class="detail-value">--</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Suspect details:</span>
+                                <span id="m-suspect" class="detail-value">--</span>
+                            </div>
+                            <div style="margin-top: 1rem;">
+                                <span class="detail-label" style="display:block; margin-bottom:0.25rem;">Description:</span>
+                                <p id="m-description" style="font-size:0.9rem; background:rgba(0,0,0,0.2); padding:1rem; border-radius:6px; white-space:pre-wrap; max-height: 200px; overflow-y: auto; color:#d1d5db; border: 1px solid var(--border-color);"></p>
+                            </div>
+                        </div>
+
+                        <!-- History logs -->
+                        <div class="detail-section">
+                            <h4>Police History Logs & Remarks</h4>
+                            <div id="m-history-timeline" style="font-size:0.85rem; display:flex; flex-direction:column; gap:0.75rem;">
+                                <!-- Dynamic logs -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Side: AI Assistant & Update Form -->
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <!-- AI Investigative Assistance -->
+                        <div class="panel ai-panel" style="padding: 1.5rem;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                                <div class="ai-avatar" style="width:36px; height:36px; font-size:1.1rem;"><i class="fa-solid fa-microchip"></i></div>
+                                <h4 style="font-family: var(--font-rajdhani); font-size: 1.1rem; color: var(--primary);">Cyber Nodal Support AI</h4>
+                            </div>
+
+                            <div style="font-size: 0.85rem; display: flex; flex-direction: column; gap: 1rem;">
+                                <div>
+                                    <span class="detail-label">Urgency Suggestion:</span>
+                                    <span id="m-ai-urgency" class="badge">--</span>
+                                </div>
+                                <div id="m-ai-entities">
+                                    <strong>Extracted Trails:</strong>
+                                    <div id="m-ai-entities-list" style="background:rgba(0,0,0,0.3); border-radius:6px; padding:0.5rem; margin-top:0.25rem; font-size:0.8rem;"></div>
+                                </div>
+                                <div>
+                                    <strong>Draft Notice Template:</strong>
+                                    <div class="template-box" id="m-legal-template">--</div>
+                                    <button class="copy-btn" onclick="copyTemplate()"><i class="fa-regular fa-copy"></i> Copy Notice Template</button>
+                                </div>
+                                <div>
+                                    <strong>Immediate Action Steps:</strong>
+                                    <ul id="m-ai-steps" style="padding-left:1.2rem; display:flex; flex-direction:column; gap:0.25rem; color:var(--text-muted);"></ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Case Updating Form -->
+                        <div class="panel" style="padding: 1.5rem;">
+                            <h4 style="font-family: var(--font-rajdhani); margin-bottom: 1rem;"><i class="fa-solid fa-pen-to-square"></i> Update Case File</h4>
+                            
+                            <form id="case-update-form" onsubmit="handleCaseUpdateSubmit(event)">
+                                <div style="display:flex; flex-direction:column; gap:1rem;">
+                                    <div class="form-group">
+                                        <label for="u-status">Assign Status</label>
+                                        <select id="u-status" required>
+                                            <option value="Pending">Pending</option>
+                                            <option value="Under Review">Under Review</option>
+                                            <option value="FIR Registered">FIR Registered</option>
+                                            <option value="Investigation Active">Investigation Active</option>
+                                            <option value="Closed/Resolved">Closed/Resolved</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="u-urgency">Override Urgency</label>
+                                        <select id="u-urgency" required>
+                                            <option value="Low">Low</option>
+                                            <option value="Medium">Medium</option>
+                                            <option value="High">High</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="u-remarks">Progress Entry / Remarks</label>
+                                        <textarea id="u-remarks" placeholder="Enter progress entry (e.g. Sent notice to target ICICI bank, frozen target UPI account, case resolved, etc.)" required style="min-height:90px;"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn" style="width:100%;"><i class="fa-solid fa-floppy-disk"></i> Update Case Details</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="police.js"></script>
+</body>
+</html>

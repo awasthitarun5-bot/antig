@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UP CyberShield - Cyber Crime Monitoring System</title>
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top Navigation Header -->
+    <header>
+        <div class="nav-container">
+            <div class="logo-wrapper">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <div>
+                    <span class="logo-text">UP CyberShield</span>
+                    <span class="logo-badge">Citizen Portal</span>
+                </div>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="active" onclick="switchTab(event, 'register-tab')"><i class="fa-solid fa-file-pen"></i> Register Complaint</a></li>
+                <li><a href="#" onclick="switchTab(event, 'track-tab')"><i class="fa-solid fa-magnifying-glass"></i> Track Status</a></li>
+                <li><a href="#" onclick="switchTab(event, 'stats-tab')"><i class="fa-solid fa-chart-line"></i> District Stats & Advisories</a></li>
+                <li><a href="police.html" class="police-btn"><i class="fa-solid fa-user-shield"></i> Police Login</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main>
+        <!-- Dynamic Dashboard Hero Stats -->
+        <section class="dashboard-hero">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-info">
+                    <h3>Total Registered</h3>
+                    <div id="stat-total" class="stat-number">--</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <div class="stat-info">
+                    <h3>Cases Resolved</h3>
+                    <div id="stat-resolved" class="stat-number">--</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                <div class="stat-info">
+                    <h3>Active Investigations</h3>
+                    <div id="stat-active" class="stat-number">--</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                <div class="stat-info">
+                    <h3>Total Recovered</h3>
+                    <div id="stat-recovered" class="stat-number">₹ 0.00</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 1: Register Complaint -->
+        <section id="register-tab" class="tab-content active">
+            <div class="content-grid">
+                <!-- Registration Form -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title"><i class="fa-solid fa-file-invoice"></i> Lodge Cyber Complaint</h2>
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">* All fields are mandatory unless marked optional</span>
+                    </div>
+                    
+                    <form id="complaint-form" onsubmit="handleFormSubmit(event)">
+                        <div class="form-grid">
+                            <!-- Name -->
+                            <div class="form-group">
+                                <label for="c-name">Full Name</label>
+                                <input type="text" id="c-name" placeholder="Enter your full name" required>
+                            </div>
+                            
+                            <!-- Mobile -->
+                            <div class="form-group">
+                                <label for="c-mobile">Mobile Number</label>
+                                <input type="tel" id="c-mobile" pattern="[0-9]{10}" placeholder="10-digit mobile number" required>
+                            </div>
+                            
+                            <!-- Email -->
+                            <div class="form-group">
+                                <label for="c-email">Email ID (Optional)</label>
+                                <input type="email" id="c-email" placeholder="example@domain.com">
+                            </div>
+                            
+                            <!-- District (All 75 districts of UP) -->
+                            <div class="form-group">
+                                <label for="c-district">Uttar Pradesh District</label>
+                                <select id="c-district" required>
+                                    <option value="" disabled selected>Select District</option>
+                                    <!-- Seeded dynamically via Javascript -->
+                                </select>
+                            </div>
+                            
+                            <!-- Address -->
+                            <div class="form-group full-width">
+                                <label for="c-address">Full Residential Address</label>
+                                <input type="text" id="c-address" placeholder="Flat, Street, Area, City, Pin Code" required>
+                            </div>
+                            
+                            <!-- Category -->
+                            <div class="form-group">
+                                <label for="c-category">Crime Category</label>
+                                <select id="c-category">
+                                    <option value="Auto-Detect">Auto-Detect (AI Classification)</option>
+                                    <option value="Financial Fraud">Financial Fraud</option>
+                                    <option value="Social Media Hijacking">Social Media Hijacking</option>
+                                    <option value="Identity Theft">Identity Theft</option>
+                                    <option value="Online Harassment/Bullying">Online Harassment/Bullying</option>
+                                    <option value="Phishing">Phishing / Scam Link</option>
+                                    <option value="Other">Other Cyber Crimes</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Loss Amount -->
+                            <div class="form-group">
+                                <label for="c-amount">Financial Loss Amount (INR, Optional)</label>
+                                <input type="number" id="c-amount" min="0" placeholder="Enter debited amount (if any)">
+                            </div>
+                            
+                            <!-- Date and Time -->
+                            <div class="form-group">
+                                <label for="c-datetime">Date & Time of Incident</label>
+                                <input type="datetime-local" id="c-datetime" required>
+                            </div>
+
+                            <!-- Suspect Info -->
+                            <div class="form-group">
+                                <label for="c-suspect">Suspect Details (Numbers/Links/UPI, Optional)</label>
+                                <input type="text" id="c-suspect" placeholder="Phone numbers, links, emails, UPI handle">
+                            </div>
+                            
+                            <!-- Description (triggers real-time AI analysis) -->
+                            <div class="form-group full-width">
+                                <label for="c-description">Incident Description (Detailed)</label>
+                                <textarea id="c-description" placeholder="Describe the incident in detail (e.g. UPI transaction ID, bank card name, WhatsApp messages received, website links clicked). The AI will analyze this for security alerts." required></textarea>
+                                <small style="color: var(--text-muted);">Minimum 25 characters for AI suggestions to trigger.</small>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
+                            <button type="submit" class="btn"><i class="fa-solid fa-paper-plane"></i> Submit Secure Complaint</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Live AI suggestions side panel -->
+                <div class="panel ai-panel">
+                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                        <div class="ai-avatar"><i class="fa-solid fa-microchip"></i></div>
+                        <div>
+                            <h3 style="font-family: var(--font-rajdhani); font-size: 1.25rem;">UP CyberShield AI</h3>
+                            <span class="ai-status"><i class="fa-solid fa-signal" style="font-size:0.7rem;"></i> Live Assist Active</span>
+                        </div>
+                    </div>
+                    
+                    <div id="ai-draft-empty">
+                        <p style="font-size: 0.9rem; color: var(--text-muted);">Start typing your incident description. Our local AI will analyze the text in real-time to:</p>
+                        <ul style="margin: 1rem 0; padding-left: 1.2rem; font-size: 0.85rem; color: var(--text-muted); display:flex; flex-direction:column; gap:0.5rem;">
+                            <li>Categorize the cyber crime</li>
+                            <li>Extract suspect phone numbers/links/UPI IDs</li>
+                            <li>Provide instant safety actions you must take immediately</li>
+                        </ul>
+                    </div>
+
+                    <div id="ai-draft-results" style="display: none;">
+                        <div style="margin-bottom: 1rem;">
+                            <span class="detail-label">AI Crime Category:</span>
+                            <span id="ai-category" class="ai-tag">--</span>
+                        </div>
+                        <div style="margin-bottom: 1.5rem;">
+                            <span class="detail-label">Estimated Urgency:</span>
+                            <span id="ai-urgency" class="ai-tag medium">--</span>
+                        </div>
+                        
+                        <div id="ai-entities-found" style="display: none; margin-bottom: 1.5rem;">
+                            <h4 style="font-family: var(--font-rajdhani); color: var(--primary); font-size: 1rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-search"></i> Extracted Trails</h4>
+                            <div id="ai-entities-list" style="font-size: 0.85rem; background: rgba(0,0,0,0.2); padding: 0.5rem; border-radius: 6px;"></div>
+                        </div>
+
+                        <div>
+                            <h4 style="font-family: var(--font-rajdhani); color: var(--success); font-size: 1rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-shield-halved"></i> Immediate Action Plan</h4>
+                            <ul id="ai-suggestions" class="ai-suggestions-list">
+                                <!-- Dynamically loaded -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 2: Track Status -->
+        <section id="track-tab" class="tab-content">
+            <div class="tracking-wrapper">
+                <div class="panel">
+                    <div class="tracking-header">
+                        <h2 style="font-family: var(--font-rajdhani); font-size: 2rem;"><i class="fa-solid fa-compass"></i> Track Registered Complaint</h2>
+                        <p style="color: var(--text-muted); margin-top: 0.5rem;">Enter your unique 10-character Tracking Reference ID to check the real-time status of your investigation.</p>
+                        
+                        <div class="tracking-search">
+                            <input type="text" id="track-input" placeholder="e.g. UP-CYBER-2026-1042" required style="flex:1; text-transform: uppercase;">
+                            <button class="btn" onclick="fetchComplaintStatus()"><i class="fa-solid fa-magnifying-glass"></i> Track</button>
+                        </div>
+                        <div id="track-error" style="color: var(--error); margin-top: 0.5rem; display:none;"></div>
+                    </div>
+
+                    <!-- Tracking details -->
+                    <div id="tracking-details" style="display: none; border-top: 1px solid var(--border-color); padding-top: 2rem;">
+                        <div class="form-grid" style="margin-bottom: 2rem;">
+                            <div class="detail-section">
+                                <h4>Citizen & Case Details</h4>
+                                <div class="detail-item">
+                                    <span class="detail-label">Ref ID:</span>
+                                    <span id="track-ref-id" class="detail-value" style="font-weight: 700; color: var(--primary);">--</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Citizen Name:</span>
+                                    <span id="track-name" class="detail-value">--</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">District:</span>
+                                    <span id="track-district" class="detail-value">--</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Category:</span>
+                                    <span id="track-category" class="detail-value">--</span>
+                                </div>
+                            </div>
+                            <div class="detail-section">
+                                <h4>Current Metrics</h4>
+                                <div class="detail-item">
+                                    <span class="detail-label">Status:</span>
+                                    <span id="track-status-badge" class="badge">--</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Urgency:</span>
+                                    <span id="track-urgency-badge" class="badge">--</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Loss Amount:</span>
+                                    <span id="track-amount" class="detail-value">--</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Investigation Timeline -->
+                        <h3 style="font-family: var(--font-rajdhani); margin-bottom: 1rem;"><i class="fa-solid fa-list-check"></i> Cyber Investigation Progress</h3>
+                        <div class="timeline" id="track-timeline">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- AI Custom Advisory for search results -->
+                        <div class="panel ai-panel" style="margin-top: 2rem;">
+                            <h4 style="font-family: var(--font-rajdhani); color: var(--primary); font-size: 1.1rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-circle-info"></i> Security Advisory for your case</h4>
+                            <ul id="track-ai-advisories" class="ai-suggestions-list">
+                                <!-- Populated dynamically -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: Stats and Advisories -->
+        <section id="stats-tab" class="tab-content">
+            <div class="content-grid">
+                <!-- District list -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title"><i class="fa-solid fa-map-location-dot"></i> Cyber Crime Incidence in UP (75 Districts)</h2>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Sorted by highest numbers of registered cases.</p>
+                    <div class="district-stats-panel" id="districts-container">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Advisories -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title"><i class="fa-solid fa-triangle-exclamation" style="color:var(--warning)"></i> Security Alerts & Advisories</h2>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:1.5rem;">
+                        <div style="border-left: 3px solid var(--error); padding-left: 1rem;">
+                            <h4 style="font-weight:700; color:var(--error);">Caution: Fraud Electricity SMS</h4>
+                            <p style="font-size: 0.85rem; color:var(--text-muted); margin-top: 0.25rem;">Do not install any APK files sent via SMS claiming electricity disconnection. Official departments never send links to pay bills.</p>
+                        </div>
+                        <div style="border-left: 3px solid var(--warning); padding-left: 1rem;">
+                            <h4 style="font-weight:700; color:var(--warning);">Alert: Fake Google Support Ads</h4>
+                            <p style="font-size: 0.85rem; color:var(--text-muted); margin-top: 0.25rem;">Fraudsters are hosting sponsored Google ads containing fake helpline numbers for banks (SBI, PNB, ICICI). Never trust search engine ads for support details.</p>
+                        </div>
+                        <div style="border-left: 3px solid var(--primary); padding-left: 1rem;">
+                            <h4 style="font-weight:700; color:var(--primary);">Safety: Lock Aadhaar online</h4>
+                            <p style="font-size: 0.85rem; color:var(--text-muted); margin-top: 0.25rem;">Log into mAadhaar to lock biometric verification. This blocks identity theft and unauthorized SIM card registration.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for Submission Success -->
+    <div id="success-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content" style="max-width: 500px; text-align: center;">
+            <div class="modal-body" style="padding: 3rem 2rem;">
+                <i class="fa-solid fa-circle-check" style="font-size: 4rem; color: var(--success); text-shadow: 0 0 20px var(--success-glow); margin-bottom: 1.5rem;"></i>
+                <h2 style="font-family: var(--font-rajdhani); font-size: 1.8rem; margin-bottom: 1rem;">Complaint Lodged Safely</h2>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">Your complaint has been registered with the UP Cyber Police. Please copy the reference tracking number below to follow the status of the investigation.</p>
+                
+                <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--primary); border-radius: 8px; padding: 1rem; font-size: 1.3rem; font-family: var(--font-rajdhani); font-weight:700; letter-spacing:1px; margin-bottom: 1.5rem; color: var(--primary); display: flex; justify-content: center; align-items: center; gap: 1rem;">
+                    <span id="success-ref-id">UP-CYBER-2026-XXXX</span>
+                    <button onclick="copyRefId()" style="background:none; border:none; color:var(--text-muted); cursor:pointer;" title="Copy tracking code"><i class="fa-regular fa-copy"></i></button>
+                </div>
+
+                <button class="btn" onclick="closeSuccessModal()">Go to tracking page</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
